@@ -235,6 +235,20 @@ deepseek_r1_galaxy_impl = ImplSpec(
     repo_url="https://github.com/tenstorrent/tt-metal",
     code_path="models/demos/deepseek_v3",
 )
+
+solar_open_100b_impl = ImplSpec(
+    impl_id="solar_open_100b",
+    impl_name="solar-open-100b",
+    repo_url="https://github.com/tenstorrent/tt-metal",
+    code_path="models/demos/solar_open",
+)
+
+minimax_m2_impl = ImplSpec(
+    impl_id="minimax_m2",
+    impl_name="minimax-m2",
+    repo_url="https://github.com/tenstorrent/tt-metal",
+    code_path="models/demos/minimax_m2",
+)
 whisper_impl = ImplSpec(
     impl_id="whisper",
     impl_name="whisper",
@@ -1452,6 +1466,98 @@ llm_templates = [
                 device=DeviceTypes.DUAL_GALAXY,
                 max_concurrency=32 * 8,
                 max_context=64 * 1024,
+                default_impl=True,
+                vllm_args={
+                    "num_scheduler_steps": 1,
+                },
+                env_vars={
+                    "VLLM_USE_V1": "1",
+                },
+            ),
+            DeviceModelSpec(
+                device=DeviceTypes.QUAD_GALAXY,
+                max_concurrency=32 * 8,
+                max_context=64 * 1024,
+                default_impl=True,
+                vllm_args={
+                    "num_scheduler_steps": 1,
+                },
+                env_vars={
+                    "VLLM_USE_V1": "1",
+                },
+            ),
+        ],
+        env_vars={
+            "VLLM_ALLOW_LONG_MAX_MODEL_LEN": "1",
+        },
+        status=ModelStatusTypes.EXPERIMENTAL,
+    ),
+    # Solar-Open-100B: 102.6B MoE (128 routed + 1 shared expert, Top-8, 12B active)
+    # FP8 weights ~103 GB, fits Galaxy (384 GB) with room for KV cache
+    ModelSpecTemplate(
+        weights=["upstage/Solar-Open-100B"],
+        impl=solar_open_100b_impl,
+        tt_metal_commit="TBD",
+        vllm_commit="TBD",
+        inference_engine=InferenceEngine.VLLM.value,
+        min_ram_gb=300,
+        device_model_specs=[
+            DeviceModelSpec(
+                device=DeviceTypes.GALAXY,
+                max_concurrency=32 * 4,
+                max_context=32 * 1024,
+                default_impl=True,
+                vllm_args={
+                    "num_scheduler_steps": 1,
+                },
+                env_vars={
+                    "VLLM_USE_V1": "1",
+                },
+            ),
+            DeviceModelSpec(
+                device=DeviceTypes.DUAL_GALAXY,
+                max_concurrency=32 * 8,
+                max_context=64 * 1024,
+                default_impl=True,
+                vllm_args={
+                    "num_scheduler_steps": 1,
+                },
+                env_vars={
+                    "VLLM_USE_V1": "1",
+                },
+            ),
+        ],
+        env_vars={
+            "VLLM_ALLOW_LONG_MAX_MODEL_LEN": "1",
+        },
+        status=ModelStatusTypes.EXPERIMENTAL,
+    ),
+    # MiniMax-M2.5: ~230B MoE (256 experts, Top-8 sigmoid routing, ~10B active)
+    # Native FP8 weights ~230 GB, tight on Galaxy (384 GB), Dual Galaxy recommended
+    ModelSpecTemplate(
+        weights=["MiniMaxAI/MiniMax-M2.5"],
+        impl=minimax_m2_impl,
+        tt_metal_commit="TBD",
+        vllm_commit="TBD",
+        inference_engine=InferenceEngine.VLLM.value,
+        min_ram_gb=500,
+        device_model_specs=[
+            DeviceModelSpec(
+                device=DeviceTypes.GALAXY,
+                max_concurrency=32 * 2,
+                max_context=8 * 1024,
+                default_impl=False,
+                vllm_args={
+                    "num_scheduler_steps": 1,
+                },
+                env_vars={
+                    "VLLM_USE_V1": "1",
+                },
+            ),
+            DeviceModelSpec(
+                device=DeviceTypes.DUAL_GALAXY,
+                max_concurrency=32 * 4,
+                max_context=32 * 1024,
                 default_impl=True,
                 vllm_args={
                     "num_scheduler_steps": 1,

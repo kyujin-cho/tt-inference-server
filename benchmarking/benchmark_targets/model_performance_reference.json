@@ -1,4 +1,46 @@
 {
+    "Solar-Open-100B": {
+        "galaxy": [
+            {
+                "isl": 128,
+                "osl": 128,
+                "max_concurrency": 1,
+                "num_prompts": 8,
+                "task_type": "text",
+                "image_height": null,
+                "image_width": null,
+                "images_per_prompt": null,
+                "targets": {
+                    "theoretical": {
+                        "ttft_ms": 25.0,
+                        "tput_user": 85.0,
+                        "tput": 2750.0
+                    }
+                }
+            }
+        ]
+    },
+    "MiniMax-M2.5": {
+        "dual_galaxy": [
+            {
+                "isl": 128,
+                "osl": 128,
+                "max_concurrency": 1,
+                "num_prompts": 8,
+                "task_type": "text",
+                "image_height": null,
+                "image_width": null,
+                "images_per_prompt": null,
+                "targets": {
+                    "theoretical": {
+                        "ttft_ms": 30.0,
+                        "tput_user": 70.0,
+                        "tput": 2250.0
+                    }
+                }
+            }
+        ]
+    },
     "Qwen2.5-VL-3B-Instruct": {
         "n150": [
             {

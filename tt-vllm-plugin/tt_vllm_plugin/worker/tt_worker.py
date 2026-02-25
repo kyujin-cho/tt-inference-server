@@ -120,6 +120,12 @@ def get_num_available_blocks_tt(vllm_config: VllmConfig) -> int:
         max_tokens_all_users = 1024
     elif "DeepSeek-R1-0528" in model_config.model and is_wormhole:
         max_tokens_all_users = 32768
+    elif "Solar-Open-100B" in model_config.model and is_wormhole:
+        # Solar-Open-100B MoE on Galaxy
+        max_tokens_all_users = 32768
+    elif "MiniMax-M2" in model_config.model and is_wormhole:
+        # MiniMax-M2.5 MoE on Galaxy / Dual Galaxy
+        max_tokens_all_users = 32768
     else:
         # Note: includes num vision tokens for multi-modal
         max_tokens_all_users = 131072
